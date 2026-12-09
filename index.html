@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>설 선물세트 사전예약</title>
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --card: #ffffff;
+      --text: #221d1a;
+      --muted: #6b5e55;
+      --accent: #9c2f24;
+      --accent-dark: #7d231a;
+      --border: #e6ddd3;
+      --soft: #f3ece3;
+      --success-bg: #eef7f0;
+      --success-text: #1f5c2e;
+      --error-bg: #fdeeee;
+      --error-text: #9b1c1c;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #8f291f, #b54233);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 28px 20px;
+      text-align: center;
+      margin-bottom: 24px;
+      box-shadow: 0 6px 18px rgba(143, 41, 31, 0.18);
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 1.75rem;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      margin: 0;
+      font-size: 0.98rem;
+      opacity: 0.94;
+    }
+
+    .section-title {
+      font-size: 1.15rem;
+      margin: 0 0 12px;
+      font-weight: 700;
+    }
+
+    .product-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .product-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+
+    .photo-placeholder {
+      background: var(--soft);
+      border: 1px dashed #cbbba8;
+      border-radius: 10px;
+      height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .product-card h2 {
+      margin: 0 0 6px;
+      font-size: 1.15rem;
+    }
+
+    .product-card p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.05s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-dark);
+    }
+
+    .btn-primary:disabled {
+      background-color: #c59b96;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background-color: #ffffff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--soft);
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 16px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      background-color: #ffffff;
+      color: var(--text);
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: 2px solid rgba(156, 47, 36, 0.25);
+      border-color: var(--accent);
+    }
+
+    .message {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      display: none;
+    }
+
+    .message.success {
+      display: block;
+      background-color: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid #b8dec1;
+    }
+
+    .message.error {
+      display: block;
+      background-color: var(--error-bg);
+      color: var(--error-text);
+      border: 1px solid #f5c2c2;
+    }
+
+    .table-wrap {
+      margin-top: 14px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: none;
+    }
+
+    .table-wrap.visible {
+      display: block;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      min-width: 520px;
+      background: #ffffff;
+    }
+
+    th,
+    td {
+      padding: 10px 8px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      background-color: var(--soft);
+      font-weight: 700;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .empty-note {
+      padding: 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="hero">
+      <h1>설 선물세트 사전예약</h1>
+      <p>정성껏 준비한 설 선물세트를 원하시는 지점과 날짜에 맞춰 미리 예약하세요.</p>
+    </header>
+
+    <section aria-label="선물세트 안내">
+      <h2 class="section-title">선물세트 구성</h2>
+      <div class="product-list">
+        <article class="product-card">
+          <div class="photo-placeholder">[사진: 한우 세트]</div>
+          <h2>한우 세트</h2>
+          <p>엄선한 국내산 1++ 등급 한우로 구성한 품격 있는 명절 선물입니다.</p>
+          <button type="button" class="btn btn-primary select-product-btn" data-product="한우 세트">
+            이 상품 예약하기
+          </button>
+        </article>
+
+        <article class="product-card">
+          <div class="photo-placeholder">[사진: 과일 세트]</div>
+          <h2>과일 세트</h2>
+          <p>당도와 향이 뛰어난 제철 사과·배를 정갈하게 담아낸 선물입니다.</p>
+          <button type="button" class="btn btn-primary select-product-btn" data-product="과일 세트">
+            이 상품 예약하기
+          </button>
+        </article>
+
+        <article class="product-card">
+          <div class="photo-placeholder">[사진: 쌀 세트]</div>
+          <h2>쌀 세트</h2>
+          <p>갓 도정한 햅쌀과 잡곡을 실속 있게 담은 건강한 명절 선물입니다.</p>
+          <button type="button" class="btn btn-primary select-product-btn" data-product="쌀 세트">
+            이 상품 예약하기
+          </button>
+        </article>
+      </div>
+    </section>
+
+    <section id="reserve-section" class="panel" aria-label="사전예약 신청">
+      <h2 class="section-title">사전예약 신청</h2>
+      <form id="reserve-form">
+        <div class="form-group">
+          <label for="name">이름</label>
+          <input type="text" id="name" name="name" placeholder="예약자 성함을 입력하세요" required />
+        </div>
+
+        <div class="form-group">
+          <label for="branch">받을 지점</label>
+          <select id="branch" name="branch" required>
+            <option value="">지점을 선택하세요</option>
+            <option value="본점">본점</option>
+            <option value="동부점">동부점</option>
+            <option value="서부지점">서부지점</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="product">상품</label>
+          <select id="product" name="product" required>
+            <option value="">상품을 선택하세요</option>
+            <option value="한우 세트">한우 세트</option>
+            <option value="과일 세트">과일 세트</option>
+            <option value="쌀 세트">쌀 세트</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="quantity">수량</label>
+          <input type="number" id="quantity" name="quantity" min="1" value="1" required />
+        </div>
+
+        <div class="form-group">
+          <label for="pickup_date">받을 날짜</label>
+          <input type="date" id="pickup_date" name="pickup_date" required />
+        </div>
+
+        <button type="submit" id="submit-btn" class="btn btn-primary">예약하기</button>
+      </form>
+
+      <div id="reserve-message" class="message" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="panel" aria-label="예약 접수 목록">
+      <button type="button" id="load-list-btn" class="btn btn-secondary">접수 목록 보기</button>
+      <div id="list-message" class="message" role="status" aria-live="polite"></div>
+      <div id="table-wrap" class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>접수 번호</th>
+              <th>이름</th>
+              <th>지점</th>
+              <th>상품</th>
+              <th>수량</th>
+              <th>받을 날짜</th>
+              <th>접수 시각</th>
+            </tr>
+          </thead>
+          <tbody id="reservation-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const reserveSection = document.getElementById("reserve-section");
+    const productSelect = document.getElementById("product");
+    const reserveForm = document.getElementById("reserve-form");
+    const submitBtn = document.getElementById("submit-btn");
+    const reserveMessage = document.getElementById("reserve-message");
+    const loadListBtn = document.getElementById("load-list-btn");
+    const listMessage = document.getElementById("list-message");
+    const tableWrap = document.getElementById("table-wrap");
+    const reservationTbody = document.getElementById("reservation-tbody");
+
+    document.querySelectorAll(".select-product-btn").forEach((button) => {
+      button.addEventListener("click", () => {
+        const chosen = button.getAttribute("data-product");
+        productSelect.value = chosen;
+        reserveSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+
+    function showMessage(element, type, text) {
+      element.className = `message ${type}`;
+      element.textContent = text;
+    }
+
+    function clearMessage(element) {
+      element.className = "message";
+      element.textContent = "";
+    }
+
+    function formatDate(value) {
+      if (!value) return "";
+      return String(value).slice(0, 10);
+    }
+
+    function formatDateTime(value) {
+      if (!value) return "";
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return String(value);
+      return date.toLocaleString("ko-KR", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      });
+    }
+
+    reserveForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearMessage(reserveMessage);
+      submitBtn.disabled = true;
+      submitBtn.textContent = "접수 중...";
+
+      const payload = {
+        name: document.getElementById("name").value.trim(),
+        branch: document.getElementById("branch").value,
+        product: productSelect.value,
+        quantity: Number(document.getElementById("quantity").value),
+        pickup_date: document.getElementById("pickup_date").value
+      };
+
+      try {
+        const response = await fetch("/api/reserve", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "예약 접수에 실패했습니다.");
+        }
+
+        showMessage(
+          reserveMessage,
+          "success",
+          `예약이 접수되었습니다. 접수 번호: ${data.reservation_number}`
+        );
+        reserveForm.reset();
+        document.getElementById("quantity").value = "1";
+      } catch (error) {
+        showMessage(reserveMessage, "error", error.message || "오류가 발생했습니다.");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "예약하기";
+      }
+    });
+
+    loadListBtn.addEventListener("click", async () => {
+      clearMessage(listMessage);
+      loadListBtn.disabled = true;
+      loadListBtn.textContent = "불러오는 중...";
+
+      try {
+        const response = await fetch("/api/reserve");
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "목록을 불러오지 못했습니다.");
+        }
+
+        const rows = data.reservations || [];
+        reservationTbody.innerHTML = "";
+
+        if (rows.length === 0) {
+          const emptyRow = document.createElement("tr");
+          const emptyCell = document.createElement("td");
+          emptyCell.colSpan = 7;
+          emptyCell.className = "empty-note";
+          emptyCell.textContent = "아직 접수된 예약이 없습니다.";
+          emptyRow.appendChild(emptyCell);
+          reservationTbody.appendChild(emptyRow);
+        } else {
+          rows.forEach((item) => {
+            const tr = document.createElement("tr");
+            const values = [
+              item.reservation_number,
+              item.name,
+              item.branch,
+              item.product,
+              `${item.quantity}개`,
+              formatDate(item.pickup_date),
+              formatDateTime(item.created_at)
+            ];
+
+            values.forEach((val) => {
+              const td = document.createElement("td");
+              td.textContent = val;
+              tr.appendChild(td);
+            });
+
+            reservationTbody.appendChild(tr);
+          });
+        }
+
+        tableWrap.classList.add("visible");
+      } catch (error) {
+        showMessage(listMessage, "error", error.message || "목록 조회 중 오류가 발생했습니다.");
+      } finally {
+        loadListBtn.disabled = false;
+        loadListBtn.textContent = "접수 목록 보기";
+      }
+    });
+  </script>
+</body>
+</html>
